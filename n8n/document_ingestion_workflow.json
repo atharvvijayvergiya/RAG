@@ -1,0 +1,90 @@
+{
+  "name": "RAG Agent Document Ingestion Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "ingest-file",
+        "options": {}
+      },
+      "id": "f5b66d48-3bb8-472e-8a1a-4fa311d9f8e8",
+      "name": "Webhook Trigger (File)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/api/v1/documents/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "file",
+              "parameterType": "formBinaryData",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e0031ab0-ecde-4729-9e12-88d4c9f12d2b",
+      "name": "FastAPI Upload Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "id": "b328a6f7-c25e-4a61-8b38-d6f7a63ce73e",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        640,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (File)": {
+      "main": [
+        [
+          {
+            "node": "FastAPI Upload Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FastAPI Upload Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateId": "rag-agent-ingestion"
+  }
+}

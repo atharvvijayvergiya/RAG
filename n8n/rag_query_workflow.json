@@ -1,0 +1,82 @@
+{
+  "name": "RAG Agent Query Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "rag-query",
+        "options": {}
+      },
+      "id": "e9a0f021-0a6e-473d-9d41-3a056a2fa59f",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/api/v1/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"session_id\": \"{{ $json.body.session_id || 'n8n-default-session' }}\",\n  \"message\": \"{{ $json.body.query }}\",\n  \"k\": 4\n}",
+        "options": {}
+      },
+      "id": "c622bc70-4e1b-4b1d-847e-711e5f8b9193",
+      "name": "FastAPI Chat Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        470,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "id": "a9ef7122-38d5-4566-a361-ec85d564fa71",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        690,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "FastAPI Chat Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FastAPI Chat Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateId": "rag-agent-query"
+  }
+}
