@@ -25,3 +25,5 @@ Thumbs.db
 # Test Cache
 .pytest_cache/
 __pycache__/
+
+.history/
